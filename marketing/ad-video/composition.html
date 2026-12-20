@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<!--
+  The Ojo ad, as a page: render(t) draws the frame at t seconds, and render.js
+  screenshots it 30 times a second. Every pixel of tennis is real footage — six
+  frames of one rally from ojotennis.com with tracking on (frames/f1-f6.jpg) —
+  moved by a virtual camera, with the speeds and calls that Ojo actually made
+  drawn bigger on top. The site section is the real landing page, captured by
+  capture-site.js into site/.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0b0907; }
+  body { font-family: "Inter Display", "Inter", system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+  .layer { position: absolute; inset: 0; }
+  #world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  #world img { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+  #fx { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+  .vignette { background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0,0,0,0.55)); }
+  .grade { background: linear-gradient(180deg, rgba(10,12,30,0.10), rgba(60,20,0,0.10)); mix-blend-mode: multiply; }
+
+  /* HUD */
+  .pill { position: absolute; left: 64px; top: 56px; display: flex; align-items: center; gap: 14px;
+    font: 800 22px "Inter"; letter-spacing: 0.18em; text-transform: uppercase;
+    background: rgba(12,10,8,0.72); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 12px 18px; }
+  .pill i { width: 12px; height: 12px; border-radius: 50%; background: #ef6f62; box-shadow: 0 0 14px #ef6f62; }
+  .sub { position: absolute; left: 66px; top: 118px; font: 600 22px "Inter"; color: rgba(255,255,255,0.85); text-shadow: 0 2px 10px #000; }
+  .brandmark { position: absolute; right: 64px; top: 52px; display: flex; align-items: center; gap: 14px; font: 800 30px "Inter Display"; letter-spacing: -0.02em; text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
+  .brandmark img { width: 52px; height: 52px; border-radius: 13px; }
+
+  .speed { position: absolute; left: 64px; bottom: 64px; }
+  .speed .k { font: 800 24px "Inter"; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.9); text-shadow: 0 2px 10px #000; display: flex; align-items: center; gap: 12px; }
+  .speed .k b { display: inline-block; width: 14px; height: 14px; border-radius: 4px; }
+  .speed .v { font: 900 210px/0.9 "Inter Display"; letter-spacing: -0.06em; text-shadow: 0 10px 50px rgba(0,0,0,0.6); font-variant-numeric: tabular-nums; }
+  .speed .v small { font: 700 48px "Inter"; letter-spacing: 0; margin-left: 12px; color: rgba(255,255,255,0.85); }
+  .chip { display: inline-block; margin-top: 10px; font: 900 34px "Inter"; letter-spacing: 0.12em; padding: 8px 22px; border-radius: 12px; color: #0b0907; background: #7fd18b; box-shadow: 0 0 40px rgba(127,209,139,0.6); }
+
+  .callout { position: absolute; font: 800 30px "Inter"; padding: 8px 16px; border-radius: 10px; background: rgba(12,10,8,0.82); border: 2px solid; white-space: nowrap; transform: translate(-50%, -100%); }
+
+  .center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+  .mega { font: 900 170px/0.95 "Inter Display"; letter-spacing: -0.055em; }
+  .grad { background: linear-gradient(92deg, #ff9a52 0%, #d9662c 35%, #f2c14e 70%, #e4f75a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .strip { position: absolute; left: 50%; bottom: 90px; transform: translateX(-50%); display: flex; gap: 18px; }
+  .strip span { font: 700 30px "Inter"; padding: 14px 26px; border-radius: 999px; background: rgba(12,10,8,0.78); border: 1px solid rgba(255,255,255,0.18); white-space: nowrap; }
+  .strip b { color: #f2c14e; font-weight: 900; }
+
+  /* Site section */
+  #site { background: radial-gradient(60% 60% at 25% 20%, rgba(217,102,44,0.35), transparent 70%), radial-gradient(50% 50% at 85% 70%, rgba(100,162,236,0.25), transparent 70%), #0b0907; perspective: 2200px; }
+  .browser { position: absolute; left: 50%; top: 50%; width: 1440px; border-radius: 18px; overflow: hidden; background: #1c1813;
+    box-shadow: 0 60px 160px -30px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.1), 0 40px 120px -40px rgba(217,102,44,0.7); transform-origin: 50% 50%; }
+  .bar { height: 44px; display: flex; align-items: center; gap: 9px; padding: 0 18px; background: #26211a; border-bottom: 1px solid #332c22; }
+  .bar i { width: 13px; height: 13px; border-radius: 50%; background: #4a4036; }
+  .bar span { margin-left: 18px; flex: 1; max-width: 520px; height: 28px; border-radius: 8px; background: #14110d; color: #a89c8a; font: 500 15px "Inter"; display: flex; align-items: center; padding: 0 14px; }
+  .browser img { display: block; width: 1440px; height: 900px; }
+  .caption { position: absolute; font: 900 92px/0.95 "Inter Display"; letter-spacing: -0.05em; text-shadow: 0 10px 40px rgba(0,0,0,0.8); }
+  .caption small { display: block; font: 800 24px "Inter"; letter-spacing: 0.2em; text-transform: uppercase; color: #d9662c; margin-bottom: 14px; text-shadow: none; }
+
+  /* End card */
+  #end { background: radial-gradient(55% 60% at 50% 45%, rgba(217,102,44,0.35), transparent 70%), #0b0907; }
+  #end .logo { width: 190px; height: 190px; border-radius: 46px; box-shadow: 0 30px 90px -20px rgba(217,102,44,0.9); }
+  #end .line { font: 600 38px "Inter"; color: #e8e0d4; }
+  #end .cta { display: inline-flex; align-items: center; gap: 14px; font: 800 36px "Inter"; background: #d9662c; padding: 22px 40px; border-radius: 999px; box-shadow: 0 20px 60px -15px rgba(217,102,44,0.9); }
+  #end .cities { font: 700 26px "Inter"; letter-spacing: 0.24em; text-transform: uppercase; color: #a89c8a; }
+  #flash { background: #fff; }
+</style>
+</head>
+<body>
+  <!-- Footage -->
+  <div id="film" class="layer">
+    <div id="world">
+      <img id="f1" src="frames/f1.jpg" /><img id="f2" src="frames/f2.jpg" /><img id="f3" src="frames/f3.jpg" />
+      <img id="f4" src="frames/f4.jpg" /><img id="f5" src="frames/f5.jpg" /><img id="f6" src="frames/f6.jpg" />
+      <svg id="fx" viewBox="0 0 1920 1080">
+        <defs>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+        </defs>
+        <g id="paths"></g>
+      </svg>
+    </div>
+    <div class="layer grade"></div>
+    <div class="layer vignette"></div>
+    <div id="hud" class="layer">
+      <div class="pill"><i></i>Ojo tracking</div>
+      <div class="sub">Game 2 · Rally 2 · Tobias vs Paddy</div>
+      <div class="brandmark"><img src="frames/logo.png" />Ojo Tennis</div>
+    </div>
+    <div id="callouts" class="layer"></div>
+    <div id="speed" class="speed">
+      <div class="k"><b id="sw"></b><span id="sk"></span></div>
+      <div class="v"><span id="sv">0</span><small>km/h</small></div>
+      <div id="chip" class="chip">IN</div>
+    </div>
+    <div id="tracked" class="center layer"><div><div class="mega">Every shot.<br /><span class="grad">Tracked.</span></div></div></div>
+    <div id="strip" class="strip"><span><b>102</b> km/h serve</span><span><b>3</b> shots tracked</span><span><b>3 / 3</b> in</span></div>
+  </div>
+
+  <!-- Intro words -->
+  <div id="intro" class="layer center" style="background:#0b0907"><div id="word" class="mega"></div></div>
+
+  <!-- Site -->
+  <div id="site" class="layer">
+    <div id="browser" class="browser">
+      <div class="bar"><i></i><i></i><i></i><span>ojotennis.com</span></div>
+      <img id="siteimg" src="site/00000.jpg" />
+    </div>
+    <div id="cap" class="caption"></div>
+  </div>
+
+  <!-- End card -->
+  <div id="end" class="layer center">
+    <div style="display:grid;justify-items:center;gap:34px">
+      <img id="elogo" class="logo" src="frames/logo.png" />
+      <div id="eh" class="mega" style="font-size:150px">Every shot.<br /><span class="grad">Every stat.</span></div>
+      <div id="ecta" class="cta">Ojo Tennis · Free on the App Store</div>
+      <div id="ecity" class="cities">Toronto · København · 2027</div>
+    </div>
+  </div>
+  <div id="flash" class="layer"></div>
+
+<script>
+const FPS = 30, DURATION = 24;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * u * (u * (u * 6 - 15) + 10)); // smootherstep
+const out = (u) => 1 - Math.pow(1 - clamp(u), 3);
+const back = (u) => { u = clamp(u); const c = 1.9; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+const $ = (id) => document.getElementById(id);
+
+// Virtual camera over the footage: [t, centre x, centre y, zoom, roll°].
+const CAM = [
+  [0.0, 960, 560, 1.06, 0],
+  [1.4, 960, 560, 1.06, 0],
+  [3.3, 800, 600, 2.1, -1.2],
+  [3.95, 828, 555, 2.55, -1.8],
+  [5.3, 955, 532, 3.1, 1.6],
+  [6.3, 940, 520, 2.9, 1.0],
+  [7.9, 860, 600, 2.45, -1.4],
+  [8.7, 840, 625, 2.65, -1.0],
+  [9.9, 950, 560, 2.7, 1.2],
+  [10.8, 960, 545, 1.12, 0],
+  [12.6, 960, 540, 1.0, 0],
+];
+function camAt(t) {
+  let i = 0;
+  while (i < CAM.length - 2 && CAM[i + 1][0] <= t) i++;
+  const a = CAM[i], b = CAM[i + 1], u = ease(lin(t, a[0], b[0]));
+  return a.map((v, k) => (k === 0 ? t : v + (b[k] - v) * u));
+}
+
+// The rally: what Ojo measured, where it happened (frame pixels).
+const SHOTS = [
+  { k: "Serve · Tobias", c: "#f0954e", v: 102, p0: [822, 530], p1: [880, 430], p2: [954, 540], t0: 3.95, t1: 5.3, until: 6.5 },
+  { k: "Return · Paddy", c: "#64a2ec", v: 91, p0: [975, 492], p1: [880, 455], p2: [830, 647], t0: 6.5, t1: 8.0, until: 8.65 },
+  { k: "Forehand · Tobias", c: "#f0954e", v: 70, p0: [830, 640], p1: [905, 455], p2: [992, 537], t0: 8.65, t1: 9.8, until: 11.0 },
+];
+const bez = (s, u) => {
+  const m = 1 - u;
+  return [m * m * s.p0[0] + 2 * m * u * s.p1[0] + u * u * s.p2[0], m * m * s.p0[1] + 2 * m * u * s.p1[1] + u * u * s.p2[1]];
+};
+
+// Which real frame is on screen: [from, to, fade start, fade end].
+const FADES = [["f1", "f2", 4.15, 4.55], ["f2", "f3", 4.95, 5.3], ["f3", "f4", 7.6, 8.0], ["f4", "f5", 9.4, 9.8], ["f5", "f6", 10.7, 11.1]];
+
+let prevCam = null;
+function render(t) {
+  // ---- Intro words (0 – 1.4 s)
+  const words = [["HANG IT.", 0, 0.47], ["HIT RECORD.", 0.47, 0.94], ["PLAY.", 0.94, 1.4]];
+  const w = words.find(([, a, b]) => t >= a && t < b);
+  $("intro").style.display = t < 1.4 ? "grid" : "none";
+  if (w) {
+    $("word").textContent = w[0];
+    const u = lin(t, w[1], w[2]);
+    $("word").style.transform = `scale(${0.82 + 0.22 * out(u)})`;
+    $("word").style.opacity = 1;
+    $("word").className = w[0] === "PLAY." ? "mega grad" : "mega";
+  }
+
+  // ---- Footage (1.4 – 12.9 s)
+  const filmOn = t >= 1.4 && t < 13.0;
+  $("film").style.display = filmOn ? "block" : "none";
+  if (filmOn) {
+    const [, cx, cy, z, roll] = camAt(t);
+    // Motion blur from how fast the camera is moving.
+    let blur = 0;
+    if (prevCam) blur = Math.min(3.2, (Math.hypot(cx - prevCam[1], cy - prevCam[2]) * z + Math.abs(z - prevCam[3]) * 300) * 0.12);
+    prevCam = [t, cx, cy, z];
+    // Exit: punch in and blur away.
+    const exit = lin(t, 12.55, 12.95);
+    const zz = z * (1 + 0.6 * ease(exit));
+    $("world").style.transform = `translate(${960 - cx * zz}px, ${540 - cy * zz}px) scale(${zz}) rotate(${roll}deg)`;
+    $("world").style.transformOrigin = "0 0";
+    $("world").style.filter = `blur(${((blur + 14 * exit) / zz).toFixed(2)}px)`;
+
+    // Real frames, cross-faded.
+    const op = { f1: 1, f2: 0, f3: 0, f4: 0, f5: 0, f6: 0 };
+    for (const [a, b, s, e] of FADES) {
+      if (t >= e) { op[a] = 0; op[b] = 1; }
+      else if (t > s) { const u = lin(t, s, e); op[b] = u; }
+    }
+    for (const k of Object.keys(op)) $(k).style.opacity = op[k];
+
+    // Trajectories, ball, bounce rings.
+    let g = "";
+    for (const s of SHOTS) {
+      if (t < s.t0 || t > s.until) continue;
+      const u = lin(t, s.t0, s.t1), n = 40, upto = Math.max(1, Math.round(n * u));
+      const pts = [];
+      for (let i = 0; i <= upto; i++) pts.push(bez(s, (i / n) * Math.min(1, u * n / upto)));
+      const fade = 1 - lin(t, s.until - 0.4, s.until);
+      g += `<polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${s.c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity="${0.95 * fade}" filter="url(#glow)" stroke-dasharray="1 0"/>`;
+      if (u < 1) {
+        const [bx, by] = bez(s, u);
+        g += `<circle cx="${bx}" cy="${by}" r="${9 / camAt(t)[3]}" fill="#e4f75a" filter="url(#glow)"/>`;
+      } else {
+        const a = lin(t, s.t1, s.t1 + 0.7);
+        const [x, y] = s.p2;
+        g += `<ellipse cx="${x}" cy="${y}" rx="${8 + 26 * out(a)}" ry="${3 + 8 * out(a)}" fill="none" stroke="#7fd18b" stroke-width="4" vector-effect="non-scaling-stroke" opacity="${(1 - a) * fade}"/>`;
+        g += `<ellipse cx="${x}" cy="${y}" rx="9" ry="3.2" fill="#7fd18b" opacity="${fade}" filter="url(#glow)"/>`;
+      }
+    }
+    $("paths").innerHTML = g;
+
+    // Speed readout: counts while the ball flies, IN on the bounce.
+    const cur = [...SHOTS].reverse().find((s) => t >= s.t0 - 0.05 && t <= s.until);
+    const sp = $("speed");
+    if (cur && t < 11.0) {
+      const u = lin(t, cur.t0, cur.t1);
+      sp.style.opacity = clamp(lin(t, cur.t0 - 0.05, cur.t0 + 0.15)) * (1 - lin(t, cur.until - 0.15, cur.until));
+      $("sk").textContent = cur.k;
+      $("sw").style.background = cur.c;
+      $("sv").textContent = Math.round(cur.v * out(u));
+      const chip = lin(t, cur.t1, cur.t1 + 0.25);
+      $("chip").style.opacity = chip;
+      $("chip").style.transform = `scale(${0.6 + 0.4 * back(chip)})`;
+      sp.style.transform = `translateY(${(1 - out(lin(t, cur.t0, cur.t0 + 0.3))) * 40}px)`;
+    } else sp.style.opacity = 0;
+
+    // Callout at the bounce, in screen space.
+    let co = "";
+    for (const s of SHOTS) {
+      const a = lin(t, s.t1, s.t1 + 0.2) * (1 - lin(t, s.until - 0.3, s.until));
+      if (a <= 0) continue;
+      const [, ccx, ccy, cz, ] = camAt(t);
+      const zz2 = cz;
+      const sx = 960 + (s.p2[0] - ccx) * zz2, sy = 540 + (s.p2[1] - ccy) * zz2 - 30;
+      co += `<div class="callout" style="left:${sx}px;top:${sy}px;border-color:#7fd18b;opacity:${a};transform:translate(-50%,-100%) scale(${0.7 + 0.3 * back(lin(t, s.t1, s.t1 + 0.25))})">${s.v} km/h · IN</div>`;
+    }
+    // Ojo's own bounce labels are already in the footage; no second copy.
+    $("callouts").innerHTML = "";
+
+    $("hud").style.opacity = lin(t, 1.6, 2.0) * (1 - lin(t, 10.9, 11.2));
+    const tr = lin(t, 11.15, 11.45);
+    $("tracked").style.opacity = tr * (1 - exit);
+    $("tracked").style.background = `rgba(8,6,4,${0.55 * tr})`;
+    $("tracked").firstElementChild.style.transform = `scale(${0.85 + 0.15 * back(tr)})`;
+    const st = lin(t, 11.6, 11.95);
+    $("strip").style.opacity = st * (1 - exit);
+    $("strip").style.transform = `translateX(-50%) translateY(${(1 - out(st)) * 60}px)`;
+  }
+
+  // ---- Site (12.9 – 20.4 s): the real landing page, scrolled
+  const siteOn = t >= 12.9 && t < 20.5;
+  $("site").style.display = siteOn ? "block" : "none";
+  if (siteOn) {
+    const ls = t - 12.9;
+    $("site").style.opacity = lin(t, 12.9, 13.2) * (1 - lin(t, 20.15, 20.45));
+    const tilt = 1 - ease(lin(ls, 0, 1.4));
+    const drift = Math.sin(ls * 0.6) * 1.2;
+    const sc = 0.78 + 0.06 * ease(lin(ls, 0, 1.4)) + 0.02 * ease(lin(ls, 5.4, 7.4));
+    $("browser").style.transform = `translate(-50%, -50%) translateX(${250}px) rotateY(${-26 * tilt - 6 + drift}deg) rotateX(${10 * tilt + 3}deg) scale(${sc})`;
+    const caps = [
+      [0.3, 2.2, "Your match report", "Every match"],
+      [2.4, 4.0, "Head to head", "Full breakdown"],
+      [4.2, 5.4, "Every shot placed", "Shot placement"],
+      [5.5, 6.6, "Where you really stand", "Heat maps"],
+      [6.7, 7.6, "Find your errors", "Zones"],
+    ];
+    const c = caps.find(([a, b]) => ls >= a && ls < b);
+    if (c) {
+      const a = lin(ls, c[0], c[0] + 0.25) * (1 - lin(ls, c[1] - 0.2, c[1]));
+      $("cap").innerHTML = `<small>${c[3]}</small>${c[2]}`;
+      $("cap").style.cssText = `left:70px;bottom:90px;opacity:${a};transform:translateX(${(1 - out(lin(ls, c[0], c[0] + 0.35))) * -60}px);max-width:620px`;
+    } else $("cap").style.opacity = 0;
+  }
+
+  // ---- End card (20.3 – 24 s)
+  const endOn = t >= 20.3;
+  $("end").style.display = endOn ? "grid" : "none";
+  if (endOn) {
+    $("end").style.opacity = lin(t, 20.3, 20.6);
+    const l = lin(t, 20.4, 20.9), h = lin(t, 20.7, 21.1), ct = lin(t, 21.2, 21.5), ci = lin(t, 21.5, 21.8);
+    $("elogo").style.transform = `scale(${0.4 + 0.6 * back(l)}) rotate(${(1 - out(l)) * -14}deg)`;
+    $("elogo").style.opacity = l;
+    $("eh").style.opacity = h; $("eh").style.transform = `translateY(${(1 - out(h)) * 40}px)`;
+    $("ecta").style.opacity = ct; $("ecta").style.transform = `scale(${0.8 + 0.2 * back(ct)})`;
+    $("ecity").style.opacity = ci;
+  }
+
+  // ---- Flashes on cuts and bounces
+  const flashes = [[1.4, 0.5], [5.3, 0.22], [8.0, 0.18], [9.8, 0.16], [20.3, 0.35]];
+  let f = 0;
+  for (const [at, s] of flashes) if (t >= at && t < at + 0.18) f = Math.max(f, s * (1 - (t - at) / 0.18));
+  $("flash").style.opacity = f;
+}
+
+/** Called by render.js: draw frame n, waiting for the right site capture to load. */
+window.renderFrame = async (n, siteFrames) => {
+  const t = n / FPS;
+  if (t >= 12.9 && t < 20.5) {
+    const k = Math.min(siteFrames - 1, Math.max(0, Math.round((t - 12.9) * FPS)));
+    const img = $("siteimg"), src = `site/${String(k).padStart(5, "0")}.jpg`;
+    if (!img.src.endsWith(src)) { img.src = src; await img.decode().catch(() => {}); }
+  }
+  render(t);
+};
+window.DURATION = DURATION;
+window.FPS = FPS;
+render(0);
+</script>
+</body>
+</html>
