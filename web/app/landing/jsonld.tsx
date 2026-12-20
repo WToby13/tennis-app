@@ -1,4 +1,4 @@
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { LAUNCH_CITIES, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import { FAQ } from "./faq";
 
 /**
@@ -25,6 +25,8 @@ export function LandingJsonLd() {
         url: SITE_URL,
         logo: `${SITE_URL}/icon-512.png`,
         description: SITE_DESCRIPTION,
+        // The launch cities, so "tennis stats app Toronto" can resolve to us.
+        areaServed: LAUNCH_CITIES.map((name) => ({ "@type": "City", name })),
       },
       {
         "@type": "WebSite",
@@ -40,17 +42,19 @@ export function LandingJsonLd() {
         "@id": `${SITE_URL}/#app`,
         name: SITE_NAME,
         applicationCategory: "SportsApplication",
-        applicationSubCategory: "Tennis video analysis",
+        applicationSubCategory: "Tennis match analysis and statistics",
         operatingSystem: "Web, iOS",
         url: SITE_URL,
         description: SITE_DESCRIPTION,
         publisher: { "@id": `${SITE_URL}/#organization` },
         featureList: [
-          "Record a full tennis match from a phone at the back of the court",
-          "Frame-by-frame and slow-motion match review",
-          "Automatic detection of rallies and service games",
-          "Private-by-default matches with revocable share links",
-          "Follow other players and see their matches in a feed",
+          "Record a full tennis match from an iPhone at the back of the court",
+          "Match report with serve speed, shots in, shots into the net, first serves in and distance run for both players",
+          "Shot placement: where each shot was hit from and where it bounced",
+          "Court-position heat map and nine-zone shot accuracy",
+          "Most intense rallies and service games, each one tap from replay",
+          "Automatic indexing of every point, with frame-by-frame and slow-motion review",
+          "Private-by-default matches, shareable with an opponent or coach by revocable link",
         ],
         // Free in early access. Stated explicitly because "is it free?" is the
         // question answer engines get asked about every app, and an absent
@@ -58,7 +62,7 @@ export function LandingJsonLd() {
         offers: {
           "@type": "Offer",
           price: "0",
-          priceCurrency: "GBP",
+          priceCurrency: "USD",
           availability: "https://schema.org/LimitedAvailability",
         },
       },

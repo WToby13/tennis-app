@@ -12,7 +12,8 @@ export const contentType = "image/png";
  *
  * Lives at the app root so every route inherits it — including /watch/[id],
  * which is the link people actually share. That page is behind auth, so the
- * unfurl is all a recipient sees before signing in.
+ * unfurl is all a recipient sees before signing in — which is why it now says
+ * "match report", the thing a recipient is being sent.
  *
  * Drawn with plain flexbox because Satori (what ImageResponse renders with)
  * supports a subset of CSS: every element with more than one child needs an
@@ -86,7 +87,7 @@ export default function OpengraphImage() {
               letterSpacing: "-0.03em",
             }}
           >
-            Your matches, worth watching back.
+            Your match, in numbers.
           </div>
           <div
             style={{

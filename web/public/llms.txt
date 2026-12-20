@@ -1,42 +1,55 @@
 # Ojo Tennis
 
-> Ojo Tennis is a web app for recording, reviewing and sharing tennis matches. You prop an ordinary
-> phone at the back of the court and record the whole session, upload it to Ojo, then watch it back
-> in a player built for review — scrubbing, frame-by-frame stepping and slow motion. Ojo's AI
-> breakdown marks where each rally starts and ends and groups them into service games, so you can
-> jump from point to point. Matches are private by default and shareable by a revocable link.
+> Ojo Tennis is an iPhone and web app that turns a recorded tennis match into a match report. You
+> hang an ordinary iPhone on the back fence and record the whole match; Ojo analyses it and shows
+> both players' serve speeds, rally-shot speeds, first serves in, shots landed in, shots into the
+> net and distance run, plus shot placement (where each shot was hit from and where it bounced), a
+> court-position heat map, shot accuracy by zone, the most intense rallies and the service games.
+> Every point is indexed and replayable in slow motion. Matches are private by default and can be
+> shared with an opponent or coach by a revocable link.
 
-Ojo Tennis is free while in early access. It is not affiliated with any tennis federation, club or
-equipment manufacturer.
+Ojo Tennis is launching in Toronto, Canada and Copenhagen, Denmark in early 2027, and is free during
+early access. It is not affiliated with any tennis federation, club or equipment manufacturer.
 
 ## What it is for
 
-- Recreational and club tennis players who have never seen themselves play.
-- Reviewing a full match (up to ~2 hours) rather than clipping highlights.
-- Sending a specific match to a hitting partner or a coach.
+- Recreational, club and league tennis players who want stats on their own matches without buying
+  hardware.
+- Seeing where you stand on court, where your shots land and where your errors come from.
+- Sending a match and its report to the person you played, or to a coach before a lesson.
+- Reviewing a full match rather than clipping highlights.
 
 ## What it does not do
 
-- It does not require a court-mounted camera, tripod rig, subscription hardware or a second person
-  to film. A phone at the back of the court is the whole setup.
-- It does not keep score, call lines, or produce shot-by-shot statistics.
+- It does not need a court-mounted camera, tripod rig, wearable sensor or a second person to film.
+  One iPhone at the back of the court is the whole setup.
+- It does not call lines live during play or keep the score for you.
+- It does not yet tell forehands from backhands. Shot-by-shot analysis is in beta; point detection
+  is reliable, and per-shot speeds and in/out calls are estimates from a single phone camera.
+- Its shot analysis is built for singles. Doubles can be recorded, reviewed and shared.
 - It does not publish your matches. Every upload is private to its owner until the owner shares it.
 
 ## Key facts
 
-- Platform: web app (any modern browser) plus an iPhone recorder app.
-- Recording: landscape, from behind the baseline, one tap for a whole session.
-- Upload: chunked, so an interrupted or slow connection does not lose the file. Large matches are
-  compressed automatically rather than rejected.
-- Review: scrub, single-frame stepping, variable-speed and slow-motion playback.
-- Automatic analysis: rally start/end detection, grouped into service games.
-- Sharing: private by default; per-match private links that can be revoked; optionally visible to
-  players who follow you. A recipient can add a shared match to their own library without
-  re-uploading it.
+- Platform: iPhone app (iOS 17+) and web app (any modern browser).
+- Recording: landscape, from behind the baseline at roughly fence height, one tap for a whole match.
+  The app shows remaining recording time from battery and storage.
+- Upload: one "Upload & Analyse" button; background, chunked upload, so a slow or interrupted
+  connection does not lose the file.
+- Match report, per player: serve speed (average, max), rally-shot speed (average, max), first serves
+  in, shots landed in, shots into the net, distance run in rallies.
+- Court views: shot placement with filters (player, serve or rally shot, serving or receiving),
+  position heat map, nine-zone percentage in, best rallies drawn on court. Tapping a shot plays it.
+- Review: points and service games marked on the timeline; scrub, frame-step and slow motion.
+- Sharing: private by default; per-match private links that can be revoked; a recipient can add the
+  match to their own library without re-uploading it; timestamped comments with @mentions.
+- Units: km/h and metres.
+- Launch cities: Toronto and Copenhagen, early 2027.
 - Price: free during early access.
 
 ## Pages
 
-- [Home](https://ojotennis.com/landing): what Ojo Tennis is, how it works, and FAQs.
+- [Home](https://ojotennis.com/landing): what Ojo Tennis is, an example match report, and FAQs.
+- [iPhone app](https://apps.apple.com/app/id6805535843): Ojo Tennis on the App Store.
 - [Create an account](https://ojotennis.com/sign-up): free sign-up.
 - [Sign in](https://ojotennis.com/sign-in): existing accounts.

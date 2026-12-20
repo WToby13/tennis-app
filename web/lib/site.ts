@@ -13,10 +13,17 @@ export const SITE_NAME = "Ojo Tennis";
  * product is, who it's for and what it runs on.
  */
 export const SITE_DESCRIPTION =
-  "Ojo Tennis records your whole match from an iPhone at the back of the court, then lets you review every point in slow motion and share the ones that mattered.";
+  "Ojo Tennis turns a match filmed on your iPhone into a shareable match report: serve speeds, shots in, shot placement and a court heat map for both players.";
 
 /** Shown under the wordmark on the social card. */
-export const SITE_TAGLINE = "Record · Review · Share";
+export const SITE_TAGLINE = "Record · Analyse · Share";
+
+/**
+ * Where Ojo is launching first, and when. Shown on the landing page and in
+ * llms.txt; one place so the copy can't drift.
+ */
+export const LAUNCH_CITIES = ["Toronto", "Copenhagen"] as const;
+export const LAUNCH_WINDOW = "early 2027";
 
 /** The iPhone app on the App Store (Ojo Tennis, com.ojotennis.app). */
 export const APP_STORE_ID = "6805535843";

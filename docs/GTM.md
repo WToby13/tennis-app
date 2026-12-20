@@ -1,5 +1,10 @@
 # Ojo — Go-to-market
 
+> **Update 2026-12-20:** the positioning (§1) and launch sequence (§3) are
+> superseded by [`MARKETING_2027.md`](MARKETING_2027.md). Ojo now produces a match
+> report (stats, heat maps, shot placement), so it *does* lead with analysis, and
+> launches in Toronto and Copenhagen in early 2027. §2, §5, §6 and §7 still apply.
+
 Written 2026-08-13, ahead of launch. Companion to [`ROADMAP.md`](ROADMAP.md) (what gets
 built) — this is who it's for, how they find it, and what has to be true before
 telling anyone.

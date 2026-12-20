@@ -16,34 +16,42 @@ export interface FaqItem {
 export const FAQ: FaqItem[] = [
   {
     q: "What is Ojo Tennis?",
-    a: "Ojo Tennis is a web app for recording, reviewing and sharing tennis matches. You prop a phone at the back of the court and record the whole session, upload it to Ojo, then watch it back with a player built for review — scrubbing, frame-by-frame stepping and slow motion — and share individual matches with the people you played.",
+    a: "Ojo Tennis is an iPhone and web app that turns a recorded tennis match into a match report. You hang a phone on the back fence and record the whole match; Ojo analyses it and shows both players' serve speeds, shots landed in, shots into the net, first serves in, distance run, shot placement and a court heat map, with every point indexed so you can replay it in slow motion. You can share the report with the person you played or your coach.",
+  },
+  {
+    q: "What stats does Ojo Tennis give you?",
+    a: "For each player, Ojo Tennis shows average and fastest serve speed, average and fastest rally-shot speed, first serves in, the share of shots that landed in, the share that went into the net, and how far they ran during rallies. It also draws where every shot was hit from and where it bounced, a heat map of where each player stood during points, the shots that went in from nine zones of the court, the most intense rallies, and the service games. Shot analysis is in beta.",
+  },
+  {
+    q: "What is a tennis heat map?",
+    a: "A tennis heat map shows where a player stood on court while the ball was in play — brighter where they spent more time. In Ojo Tennis it is drawn for each player from the recorded match, and can be filtered to points where they were serving or receiving. It is the quickest way to see whether you are camping too far behind the baseline or leaving one side of the court open.",
   },
   {
     q: "What camera do I need to film my tennis match?",
-    a: "The phone in your pocket. Ojo Tennis is built around a normal iPhone recording in landscape from the back fence — no tripod rig, court-mounted camera or subscription hardware. A cheap phone tripod or fence mount helps keep the frame steady, but nothing else is required.",
+    a: "Just an iPhone. Ojo Tennis is built around a normal iPhone recording in landscape from behind the baseline, roughly at fence height — no court-mounted camera, tripod rig or subscription hardware, and no one needs to film. A cheap fence mount or phone clamp helps keep the frame steady. The Ojo app shows how much recording time your battery and storage have left before you start.",
   },
   {
-    q: "How long a match can Ojo handle?",
-    a: "A full match, up to around two hours. Long recordings are uploaded in chunks rather than as one file, so a weak club Wi-Fi connection doesn't lose the whole upload, and anything large is compressed automatically instead of rejected.",
+    q: "How do I share a match report with my opponent or coach?",
+    a: "Every match in Ojo Tennis has a share button that creates a private link. Send it by WhatsApp, iMessage or email; the person you played or your coach opens it, sees the same video and match report you do, and can add the match to their own Ojo library in a tap without re-uploading it. They can also comment at a specific moment in the match. Links can be revoked at any time.",
   },
   {
-    q: "Can I review my match in slow motion?",
-    a: "Yes. Ojo's player is built for review rather than passive watching: you can scrub to any moment, step forward one frame at a time, and slow playback right down to see exactly what happened on a passing shot, a serve toss or a footwork error.",
+    q: "How accurate are Ojo's stats?",
+    a: "Ojo Tennis finds the points in a match reliably, and its shot-by-shot numbers — speeds, bounces, in and out — are in beta and improving as more matches are analysed. Speeds are estimated from a single phone camera, so treat them as a consistent yardstick for your own matches rather than a radar gun. Forehand and backhand are not told apart yet. Every shot on the court views links to the moment in the video, so you can always check a call.",
   },
   {
-    q: "Does Ojo find the points automatically?",
-    a: "Yes. Ojo's AI analysis watches the recording and marks where each rally starts and ends, then groups those rallies into service games — so you can jump straight from point to point instead of scrubbing through the changeovers and the time you spent picking up balls.",
+    q: "Does Ojo work for doubles, or indoors?",
+    a: "Ojo Tennis's shot analysis is built for singles today: it tracks the two players and reports stats for each. Doubles matches can still be recorded, reviewed and shared. Indoor matches are recorded the same way; for the analysis, keep the whole court in frame — it works best on evenly lit courts.",
   },
   {
     q: "Who can see my tennis videos?",
-    a: "Nobody unless you say so. Every match you upload to Ojo Tennis is private to you by default. You can send a private link to a hitting partner, share a match with the players who follow you, or keep it to yourself — and a share link can be revoked at any time.",
+    a: "Nobody unless you say so. Every match you upload to Ojo Tennis is private to you by default. You can send a private link to the person you played or a coach, share a match with the players who follow you, or keep it to yourself — and a share link can be revoked at any time.",
+  },
+  {
+    q: "Where is Ojo Tennis available?",
+    a: "Ojo Tennis is launching in Toronto and Copenhagen in early 2027. The iPhone app is on the App Store and the website works in any modern browser, so players elsewhere can use it too; the launch cities are where Ojo is working with clubs, coaches and leagues first.",
   },
   {
     q: "Is Ojo Tennis free?",
-    a: "Ojo Tennis is free while it is in early access. It is being built and tested with a small group of club players before a wider release.",
-  },
-  {
-    q: "Do I need a coach to get anything out of it?",
-    a: "No. Most players have never seen themselves play, and simply watching a match back in slow motion tends to make the obvious problems obvious — a short toss, a late split step, the backhand you keep running around. A coach can use the same footage, and a share link is an easy way to send them a specific match.",
+    a: "Ojo Tennis is free during early access, including the match analysis.",
   },
 ];

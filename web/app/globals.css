@@ -978,6 +978,110 @@ video {
   gap: 18px;
 }
 
+/* ---- landing: example match report (ReportPreview.tsx) ----
+   Reuses the real report's card and court styles (.mstats-*), so the example
+   looks like the product rather than a marketing render of it. */
+.report-preview {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+  box-shadow: var(--shadow);
+}
+.report-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px 16px;
+}
+.report-head strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 18px;
+  margin-top: 4px;
+}
+.report-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.report-meta {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.report-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.report-cards .mstats-card {
+  background: var(--surface-2);
+}
+.report-cards .mstats-card dl {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.report-court {
+  border-radius: 12px;
+}
+.report-caption {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.landing-small {
+  max-width: 640px;
+  margin: 20px auto 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* ---- landing: launch cities ---- */
+.landing-cities-lead {
+  max-width: 600px;
+  margin: -14px auto 28px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.cities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+.city {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.city-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.city h3 {
+  font-size: 24px;
+  margin: 6px 0 8px;
+}
+.city p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
 /* ---- legal pages (/privacy, /terms) ----
    One readable column of prose. Narrower than the landing page's 980px on
    purpose: these are documents to be read, not scanned, and a 65-character
@@ -1060,6 +1164,18 @@ video {
   }
   .landing-cta h2 {
     font-size: 26px;
+  }
+  .report-preview {
+    padding: 14px;
+  }
+  .report-cards,
+  .report-cards .mstats-card dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 420px) {
+  .report-cards {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
