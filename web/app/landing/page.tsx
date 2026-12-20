@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { APP_STORE_URL, LAUNCH_WINDOW, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import { CourtLab } from "./CourtLab";
+import { MATCH_TOTALS, PEOPLE } from "./demoData";
 import { FAQ } from "./faq";
 import { LandingJsonLd } from "./jsonld";
-import { ReportPreview } from "./ReportPreview";
+import { Breakdown, Reveal } from "./Motion";
 
 export const metadata: Metadata = {
   // `absolute` so the root layout's "· Ojo Tennis" suffix isn't appended to a
@@ -18,229 +20,274 @@ export const metadata: Metadata = {
   // worst of all — the auto-injected og:image from app/opengraph-image.tsx.
 };
 
+const TICKER = ["Serve speed", "Shot placement", "Heat maps", "% in", "1st serves in", "Distance run", "Best rallies", "Every point indexed", "Slow motion", "Head to head"];
+
 const STEPS = [
-  {
-    n: "01",
-    h: "Hang your phone on the back fence",
-    p: "Landscape, behind the baseline, roughly at fence height. One tap records the whole match — both players, every point. The app tells you how much recording time your battery and storage have left.",
-  },
-  {
-    n: "02",
-    h: "Upload & Analyse",
-    p: "One button. The match uploads in the background in chunks, so patchy club Wi-Fi doesn't cost you the file, and the analysis starts as soon as it lands.",
-  },
-  {
-    n: "03",
-    h: "Get your match report — and send it",
-    p: "Stats for both players, shot placement, a court heat map and every point indexed. Send it to the person you played, your coach, or nobody at all.",
-  },
+  { n: "01", h: "Hang it.", p: "Your iPhone on the back fence." },
+  { n: "02", h: "Play.", p: "One tap records the whole match." },
+  { n: "03", h: "Get the report.", p: "Every shot tracked. Every stat counted." },
 ];
 
-/** What's in a match report. Each item is something the report actually shows today. */
-const REPORT = [
-  {
-    h: "Head-to-head numbers",
-    p: "Serve speed (average and fastest), rally-shot speed, first serves in, shots landed in, shots into the net and how far each player ran — side by side, under each player's name.",
-  },
-  {
-    h: "Shot placement",
-    p: "Where every shot was hit from and where it bounced, on a broadcast-style court. Filter by player, serve or rally shot, serving or receiving. Tap any shot to watch it.",
-  },
-  {
-    h: "Court heat map",
-    p: "Where you actually stood while the ball was in play. Most players are further back — or further to one side — than they think.",
-  },
-  {
-    h: "Nine zones, % in",
-    p: "Your half of the court split into nine zones by where you hit from, with how many of those shots went in. Find the spot your errors come from.",
-  },
-  {
-    h: "Best rallies",
-    p: "The most intense rallies of the match, ranked by length, pace and running — each drawn on a court, one tap from playing it.",
-  },
-  {
-    h: "Every point, indexed",
-    p: "Rallies and service games marked on the match timeline, so you jump point to point instead of scrubbing past changeovers and ball-collecting. Then slow it down, frame by frame.",
-  },
-];
-
-const SHARING = [
-  {
-    h: "One link, both players",
-    p: "Tennis is played in pairs, so every match has someone else who wants the report. They open your link and add the match to their own library — no re-upload, no second copy.",
-  },
-  {
-    h: "Made for your coach",
-    p: "Send a coach the actual match, with the numbers, before your next lesson. They see the same report you do and can comment at the exact moment, with @mentions and clickable timestamps.",
-  },
-  {
-    h: "Private until you decide",
-    p: "Every match is yours alone by default. Share a private link, post it to the players who follow you, or share nothing. Links can be revoked at any time.",
-  },
-];
+function AppButtons({ center = false }: { center?: boolean }) {
+  return (
+    <div className={`lp-ctas ${center ? "center" : ""}`}>
+      <a href={APP_STORE_URL} className="lp-btn">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.6-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-4M14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4" />
+        </svg>
+        Get the iPhone app
+      </a>
+      <Link href="/sign-up" className="lp-btn ghost">
+        Create a free account
+      </Link>
+    </div>
+  );
+}
 
 export default function LandingPage() {
   return (
-    <div className="landing">
+    <div className="lp">
       <LandingJsonLd />
 
-      <div className="landing-nav">
-        <span className="brand-lg">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="Ojo Tennis logo" width={34} height={34} />
-          Ojo Tennis
-        </span>
-        <Link href="/sign-in" className="btn secondary">
-          Sign in
-        </Link>
+      <nav className="lp-nav">
+        <div className="lp-wrap lp-nav-in">
+          <Link href="/landing" className="lp-brand">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.svg" alt="" width={30} height={30} />
+            Ojo Tennis
+          </Link>
+          <div className="lp-nav-links">
+            <a href="#stats">Stats</a>
+            <a href="#court">Heat maps</a>
+            <a href="#share">Share</a>
+            <a href="#faq">FAQ</a>
+            <Link href="/sign-in">Sign in</Link>
+            <a href={APP_STORE_URL} className="lp-btn sm">
+              Get the app
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      {/* ---- Hero ---- */}
+      <header className="lp-hero">
+        <div className="lp-glow" aria-hidden="true" />
+        <div className="lp-wrap">
+          <span className="lp-badge">
+            <i /> Launching in Toronto &amp; Copenhagen · {LAUNCH_WINDOW}
+          </span>
+          <h1 className="lp-h1">
+            Every shot.
+            <br />
+            <span className="lp-grad">Every stat.</span>
+          </h1>
+          {/* The definitional sentence: what a crawler or answer engine quotes. */}
+          <p className="lp-sub">
+            <strong>Ojo Tennis</strong> turns your iPhone into a pro-level match tracker. Hang it on
+            the fence, play, and get the full report.
+          </p>
+          <AppButtons />
+        </div>
+      </header>
+
+      {/* ---- Ticker ---- */}
+      <div className="lp-ticker" aria-hidden="true">
+        <div className="lp-ticker-in">
+          {[...TICKER, ...TICKER].map((t, i) => (
+            <span key={i}>
+              {t} <i>●</i>
+            </span>
+          ))}
+        </div>
       </div>
 
-      <section className="landing-hero">
-        <div className="eyebrow">Record · Analyse · Share</div>
-        <h1 style={{ marginTop: 14 }}>
-          Your match,
-          <br />
-          in numbers.
-        </h1>
-        {/* The definitional sentence. First thing a crawler or an answer engine
-            reads after the H1, and the one most likely to be quoted whole. */}
-        <p className="lead">
-          <strong>Ojo Tennis</strong> turns a match filmed on your iPhone into a match report: serve
-          speeds, shots in, shot placement and a court heat map for both players, with every point
-          ready to replay — and a link to send it to the person you played.
-        </p>
-        <div className="cta-row">
-          <a href={APP_STORE_URL} className="btn">
-            Get the iPhone app
-          </a>
-          <Link href="/sign-up" className="btn secondary">
-            Create a free account
-          </Link>
-        </div>
-        <p className="landing-note">
-          Launching in Toronto and Copenhagen in {LAUNCH_WINDOW}. Free during early access.
-        </p>
-      </section>
-
-      <section className="landing-section" aria-label="An example match report">
-        <ReportPreview />
-      </section>
-
-      <section className="landing-section" aria-labelledby="how">
-        <h2 id="how" className="section-title">
-          One phone. No hardware. No one filming.
-        </h2>
-        <ol className="steps">
-          {STEPS.map((s) => (
-            <li key={s.n} className="step">
-              <span className="step-n">{s.n}</span>
-              <h3>{s.h}</h3>
-              <p className="muted">{s.p}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="landing-section" aria-labelledby="report">
-        <h2 id="report" className="section-title">
-          What&rsquo;s in a match report
-        </h2>
-        <div className="features">
-          {REPORT.map((f) => (
-            <div key={f.h} className="feature">
-              <h3>{f.h}</h3>
-              <p className="muted">{f.p}</p>
-            </div>
-          ))}
-        </div>
-        <p className="landing-small">
-          Shot analysis is in beta: Ojo finds the points reliably, and the per-shot numbers are
-          improving with every match analysed. Forehand and backhand aren&rsquo;t told apart yet.
-        </p>
-      </section>
-
-      <section className="landing-section" aria-labelledby="share">
-        <h2 id="share" className="section-title">
-          Built to be shared
-        </h2>
-        <div className="features">
-          {SHARING.map((f) => (
-            <div key={f.h} className="feature">
-              <h3>{f.h}</h3>
-              <p className="muted">{f.p}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="landing-section landing-cities" aria-labelledby="cities">
-        <h2 id="cities" className="section-title">
-          Launching in Toronto and Copenhagen
-        </h2>
-        <p className="landing-cities-lead muted">
-          Ojo Tennis opens in two cities first, in {LAUNCH_WINDOW}: indoor season now, outdoor
-          courts in the spring. Clubs, coaches and league organisers in either city — we&rsquo;d
-          like to hear from you.
-        </p>
-        <div className="cities">
-          <div className="city">
-            <span className="city-tag">Canada</span>
-            <h3>Toronto</h3>
-            <p className="muted">
-              Bubbles and indoor clubs through the winter, city courts from spring. Record your
-              league match, send the report to your opponent before you&rsquo;ve left the car park.
-            </p>
-          </div>
-          <div className="city" lang="da">
-            <span className="city-tag">Danmark</span>
-            <h3>København</h3>
-            <p className="muted">
-              Indendørs hele vinteren, grus og hard court fra foråret. Optag din kamp, og del
-              kamprapporten med den, du spillede mod.
-            </p>
+      {/* ---- Steps ---- */}
+      <section className="lp-sec">
+        <div className="lp-wrap">
+          <Reveal>
+            <p className="lp-kicker">No hardware. No one filming.</p>
+            <h2 className="lp-h2">One phone is the whole setup.</h2>
+          </Reveal>
+          <div className="lp-steps">
+            {STEPS.map((s) => (
+              <Reveal key={s.n} className="lp-step">
+                <span className="lp-step-n">{s.n}</span>
+                <h3>{s.h}</h3>
+                <p>{s.p}</p>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="landing-section" aria-labelledby="faq">
-        <h2 id="faq" className="section-title">
-          Questions
-        </h2>
-        <div className="faq">
-          {FAQ.map(({ q, a }) => (
-            <details key={q} className="faq-item">
-              <summary>
-                <h3>{q}</h3>
-              </summary>
-              <p className="muted">{a}</p>
-            </details>
+      {/* ---- Breakdown ---- */}
+      <section className="lp-sec" id="stats">
+        <div className="lp-wrap lp-split">
+          <Reveal>
+            <p className="lp-kicker">The full breakdown</p>
+            <h2 className="lp-h2">
+              TV stats.
+              <br />
+              Tuesday-night match.
+            </h2>
+            <p className="lp-p">Serve speed, % in, first serves, errors, distance run — head to head, for both of you.</p>
+            <div className="lp-totals">
+              {MATCH_TOTALS.map(([v, l]) => (
+                <div key={l}>
+                  <b>{v}</b>
+                  <span>{l}</span>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+          <Reveal>
+            <Breakdown />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ---- Court lab ---- */}
+      <section className="lp-sec" id="court">
+        <div className="lp-wrap">
+          <Reveal className="lp-center">
+            <p className="lp-kicker">Shot placement · Heat maps · Zones</p>
+            <h2 className="lp-h2">See your game from above.</h2>
+            <p className="lp-p">Where you hit from. Where it landed. Where you really stand. Try it.</p>
+          </Reveal>
+          <Reveal>
+            <CourtLab />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ---- Big claims ---- */}
+      <section className="lp-sec">
+        <div className="lp-wrap lp-bigs">
+          {[
+            ["Every point.", "Found for you. Jump rally to rally — no scrubbing."],
+            ["Your best rallies.", "Ranked by pace, length and running. One tap to relive."],
+            ["Slow it down.", "Frame by frame. See the toss drift and the late split step."],
+          ].map(([h, p]) => (
+            <Reveal key={h} className="lp-big">
+              <h3>{h}</h3>
+              <p>{p}</p>
+            </Reveal>
           ))}
         </div>
       </section>
 
-      <section className="landing-cta">
-        <h2>Play today. Read the report tonight.</h2>
-        <p className="muted">
-          Most players have never seen their own numbers. They&rsquo;re usually a surprise.
-        </p>
-        <div className="cta-row">
-          <a href={APP_STORE_URL} className="btn">
-            Get the iPhone app
-          </a>
-          <Link href="/sign-up" className="btn secondary">
-            Create a free account
-          </Link>
+      {/* ---- Share ---- */}
+      <section className="lp-sec" id="share">
+        <div className="lp-wrap lp-split rev">
+          <Reveal>
+            <p className="lp-kicker">Built to be shared</p>
+            <h2 className="lp-h2">
+              Send it to
+              <br />
+              who you played.
+            </h2>
+            <p className="lp-p">One link. They get the match and the full report — and it lands in their library too. Your coach as well.</p>
+            <ul className="lp-ticks">
+              <li>Private until you share</li>
+              <li>Comments at the exact moment</li>
+              <li>Revoke any link, any time</li>
+            </ul>
+          </Reveal>
+          <Reveal className="lp-phone-wrap">
+            <div className="lp-phone" aria-label="Example: sharing a match report in a chat" role="img">
+              <div className="lp-phone-top">
+                <b>Jonas</b>
+                <span>tennis Tuesdays 🎾</span>
+              </div>
+              <div className="lp-msgs">
+                <div className="lp-msg me">Good match! Here&rsquo;s the report 👀</div>
+                <div className="lp-msg me card">
+                  <div className="lp-card-k">Ojo Tennis · Match report</div>
+                  <div className="lp-card-h">
+                    <span style={{ color: PEOPLE.A.colour }}>Maya</span> vs <span style={{ color: PEOPLE.B.colour }}>Jonas</span>
+                  </div>
+                  <div className="lp-card-stats">
+                    <span><b>163</b> km/h top serve</span>
+                    <span><b>412</b> shots</span>
+                    <span><b>58</b> points</span>
+                  </div>
+                  <div className="lp-card-url">ojotennis.com</div>
+                </div>
+                <div className="lp-msg them">163?! I knew my serve was a weapon</div>
+                <div className="lp-msg them">ok but why am I standing 3 m behind the baseline 😅</div>
+                <div className="lp-msg me">Rematch Thursday. Recording it.</div>
+              </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      <footer className="landing-footer">
-        <span className="muted">© {new Date().getFullYear()} Ojo Tennis · Toronto · Copenhagen</span>
-        <span className="landing-footer-links">
-          <a href={APP_STORE_URL}>App Store</a>
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/terms">Terms</Link>
-          <Link href="/sign-in">Sign in</Link>
-        </span>
+      {/* ---- Cities ---- */}
+      <section className="lp-sec">
+        <div className="lp-wrap">
+          <Reveal className="lp-center">
+            <p className="lp-kicker">{LAUNCH_WINDOW}</p>
+            <h2 className="lp-h2">First up.</h2>
+          </Reveal>
+          <div className="lp-cities">
+            <Reveal className="lp-city">
+              <span>Canada</span>
+              <h3>Toronto</h3>
+              <p>From the bubbles to the city courts.</p>
+            </Reveal>
+            <Reveal className="lp-city dk">
+              <span>Danmark</span>
+              <h3>København</h3>
+              <p lang="da">Din kamp i tal.</p>
+            </Reveal>
+          </div>
+          <p className="lp-p lp-center lp-clubs">
+            Club, coach or league organiser? <a href="mailto:support@ojotennis.com">Let&rsquo;s talk.</a>
+          </p>
+        </div>
+      </section>
+
+      {/* ---- FAQ ---- */}
+      <section className="lp-sec" id="faq">
+        <div className="lp-wrap lp-narrow">
+          <h2 className="lp-h2 lp-center">Questions</h2>
+          <div className="faq">
+            {FAQ.map(({ q, a }) => (
+              <details key={q} className="faq-item">
+                <summary>
+                  <h3>{q}</h3>
+                </summary>
+                <p className="muted">{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---- Final CTA ---- */}
+      <section className="lp-final">
+        <div className="lp-glow" aria-hidden="true" />
+        <div className="lp-wrap lp-center">
+          <h2 className="lp-h1 sm">
+            See what your
+            <br />
+            <span className="lp-grad">game really looks like.</span>
+          </h2>
+          <p className="lp-sub">Free during early access.</p>
+          <AppButtons center />
+        </div>
+      </section>
+
+      <footer className="lp-foot">
+        <div className="lp-wrap lp-foot-in">
+          <span>© {new Date().getFullYear()} Ojo Tennis · Toronto · København</span>
+          <span className="lp-foot-links">
+            <a href={APP_STORE_URL}>App Store</a>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+            <Link href="/sign-in">Sign in</Link>
+          </span>
+        </div>
       </footer>
     </div>
   );
